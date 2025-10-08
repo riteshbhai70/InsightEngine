@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Keyword Extraction Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --background-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a5568;
+        }
+        
+        body {
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        .container { max-width: 900px; padding: 2rem 1rem; }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            background: var(--card-bg);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .main-title {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .keyword-badge {
+            font-size: 0.95rem;
+            margin: 6px;
+            padding: 8px 16px;
+            background-color: var(--primary-color);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .keyword-badge:hover {
+            transform: scale(1.05);
+            background-color: var(--secondary-color);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .results-section {
+            background-color: rgba(37, 99, 235, 0.05);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="text-center mb-5">
+            <h1 class="main-title"><i class="fas fa-magic me-2"></i>Advanced Keyword Tool</h1>
+            <p class="text-secondary fs-5">Extract, analyze, copy, and listen to keywords from any text.</p>
+        </div>
+        
+        <div class="card p-4">
+            <form action="/" method="POST">
+                <div class="mb-4"><label for="text_input" class="form-label fs-5 mb-2"><i class="fas fa-file-alt me-2"></i><strong>Input Text</strong></label><textarea class="form-control" id="text_input" name="text_input" rows="8" placeholder="Enter your text here..." required>{{ text }}</textarea></div>
+                <div class="row align-items-end g-3"><div class="col-md-6"><label for="num_keywords" class="form-label"><i class="fas fa-hashtag me-2"></i><strong>Number of Top Keywords</strong></label><div class="input-group"><input type="number" class="form-control" id="num_keywords" name="num_keywords" value="10" min="1"><span class="input-group-text">to display</span></div></div><div class="col-md-6"><button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-2"></i>Analyze & Extract</button></div></div>
+            </form>
+
+            {% if top_keywords %}
+            <div id="results" class="mt-5">
+                <div class="results-section mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-secondary mb-0"><i class="fas fa-star me-2"></i>Top Keywords</h5>
+                        <div class="btn-group">
+                            <button id="copy-dropdown-btn" type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-copy me-2"></i>Copy As
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item copy-option" href="#" data-format="comma"><i class="fas fa-pen fa-fw me-2"></i>Commas</a></li>
+                                <li><a class="dropdown-item copy-option" href="#" data-format="hashtag"><i class="fas fa-hashtag fa-fw me-2"></i>Hashtags</a></li>
+                                <li><a class="dropdown-item copy-option" href="#" data-format="space"><i class="fas fa-grip-lines fa-fw me-2"></i>Spaces</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card-text">
+                        {% for keyword in top_keywords %}
+                            <span class="badge keyword-badge" title="Click to speak">{{ keyword }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-secondary mb-0"><i class="fas fa-list-ul me-2"></i>All Keywords ({{ all_keywords|length }})</h5>
+                        <input type="text" id="keyword-search" class="form-control w-50" placeholder="🔍 Search all keywords...">
+                    </div>
+                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-light" style="position: sticky; top: 0;">
+                                <tr>
+                                    <th>Keyword</th>
+                                    <th>Frequency</th>
+                                </tr>
+                            </thead>
+                            <tbody id="keyword-table-body">
+                                {% for keyword, freq in all_keywords %}
+                                <tr>
+                                    <td>{{ keyword }}</td>
+                                    <td>{{ freq }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    const resultsSection = document.getElementById('results');
+    if (resultsSection) {
+        const copyDropdownBtn = document.getElementById('copy-dropdown-btn');
+        const searchInput = document.getElementById('keyword-search');
+        const tableBody = document.getElementById('keyword-table-body');
+
+        // --- CORRECTED: A SINGLE Event Listener for All Clicks ---
+        resultsSection.addEventListener('click', (event) => {
+            // Handle Copy Option Clicks
+            if (event.target.classList.contains('copy-option')) {
+                event.preventDefault(); // Stop the link from navigating
+                handleCopy(event.target);
+            }
+            // Handle Keyword Badge Clicks (Text-to-Speech)
+            if (event.target.classList.contains('keyword-badge')) {
+                speakWord(event.target.textContent);
+            }
+        });
+
+        // --- 📋 Function to handle copying keywords (Unchanged) ---
+        function handleCopy(targetElement) {
+            const format = targetElement.dataset.format;
+            const keywordBadges = resultsSection.querySelectorAll('.keyword-badge');
+            const keywords = Array.from(keywordBadges).map(badge => badge.textContent);
+            let formattedString = '';
+
+            if (format === 'comma') {
+                formattedString = keywords.join(', ');
+            } else if (format === 'hashtag') {
+                formattedString = keywords.map(k => `#${k.replace(/\s+/g, '')}`).join(' ');
+            } else if (format === 'space') {
+                formattedString = keywords.join(' ');
+            }
+            
+            navigator.clipboard.writeText(formattedString).then(() => {
+                const originalText = copyDropdownBtn.innerHTML;
+                copyDropdownBtn.innerHTML = `<i class="fas fa-check me-2"></i>Copied!`;
+                setTimeout(() => { copyDropdownBtn.innerHTML = originalText; }, 2500);
+            }).catch(err => console.error('Failed to copy: ', err));
+        }
+
+        // --- 🔊 UPDATED: More Robust Function for Text-to-Speech ---
+        function speakWord(word) {
+            if ('speechSynthesis' in window) {
+                // Best practice: Cancel any previous speech before starting a new one
+                window.speechSynthesis.cancel(); 
+                
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-US';
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Sorry, your browser doesn't support text-to-speech.");
+            }
+        }
+
+        // --- 🔍 Functionality for Live Search Filter (Unchanged) ---
+        if (searchInput && tableBody) {
+            const tableRows = tableBody.getElementsByTagName('tr');
+            searchInput.addEventListener('keyup', () => {
+                const filter = searchInput.value.toLowerCase();
+                for (const row of tableRows) {
+                    const cell = row.getElementsByTagName('td')[0];
+                    if (cell) {
+                        const textValue = cell.textContent || cell.innerText;
+                        row.style.display = textValue.toLowerCase().indexOf(filter) > -1 ? "" : "none";
+                    }
+                }
+            });
+        }
+    }
+</script>
+</body>
+</html>
