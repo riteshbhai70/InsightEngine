@@ -16,12 +16,11 @@ The backend is built with the lightweight Flask web framework, while the core Na
 
 ## Screenshots
 
-\<table\>
-\<tr\>
-\<td\>\<img src="assets/image1.png" alt="Screenshot of the input form" width="400"\>\</td\>
-\<td\>\<img src="assets/image2.png" alt="Screenshot of the results table" width="400"\>\</td\>
-\</tr\>
-\</table\>
+
+| Input Form | Results Table |
+|:---:|:---:|
+| ![Screenshot of the input form](assets/image1.png) 
+| ![Screenshot of the results table](assets/image2.png) |
 
 -----
 
